@@ -41,6 +41,21 @@ class RewindTests(unittest.TestCase):
         outfile = self.get_fixture_path("multipolygon.output.geojson")
         self.assertDictEqual(rewind(json.load(open(infile))), json.load(open(outfile)))
 
+    def test_polygon_with_tuple_coordinates(self):
+        # Shapely's mapping() returns a tuple of rings for a Polygon.
+        ring = ((0, 0), (1, 1), (1, 0), (0, 0))
+        polygon = {"type": "Polygon", "coordinates": (ring,)}
+        self.assertEqual(rewind(polygon)["coordinates"][0], ring[::-1])
+        self.assertEqual(polygon["coordinates"], (ring,))
+
+    def test_multipolygon_with_tuple_coordinates(self):
+        outer = ((0, 0), (4, 0), (4, 4), (0, 4), (0, 0))
+        hole = ((1, 1), (1, 2), (2, 2), (2, 1), (1, 1))
+        geometry = {"type": "MultiPolygon", "coordinates": [(outer, hole)]}
+        rings = rewind(geometry, rfc7946=False)["coordinates"][0]
+        self.assertEqual(rings[0], outer[::-1])
+        self.assertEqual(rings[1], hole[::-1])
+
     def test_inner_reversed(self):
         # inner ring is reversed in input file
         # outer = anti-clockwise

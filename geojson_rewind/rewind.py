@@ -58,6 +58,10 @@ def rewindRings(rings, rfc7946):
     if len(rings) == 0:
         return rings
 
+    # Only the container needs to be mutable. Individual rings use slicing.
+    if isinstance(rings, tuple):
+        rings = list(rings)
+
     # change from rfc7946: True/False to clockwise: True/False here
     # RFC 7946 ordering determines how we deal with an entire polygon
     # but at this point we are switching to deal with individual rings
